@@ -1,0 +1,50 @@
+# Environment & secrets (keep .example templates tracked)
+.env
+.env.*
+!.env.example
+!.env.vercel.example
+.ezpay-prod-credentials.local
+*.pem
+*.key
+
+# Vercel
+.vercel/
+
+# Java / Maven
+backend/target/
+target/
+*.class
+*.jar
+*.war
+.mvn/wrapper/maven-wrapper.jar
+
+# Node / Next.js
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+node_modules/
+.next/
+*.tsbuildinfo
+
+# Playwright artifacts
+frontend/playwright-report/
+frontend/test-results/
+playwright-report/
+test-results/
+blob-report/
+
+# Logs & temp
+*.log
+logs/
+tmp/
+.DS_Store
+Thumbs.db
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+.eclipse/
+.settings/
+.project
+.classpath

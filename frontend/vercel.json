@@ -1,0 +1,31 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "regions": ["iad1"],
+  "rewrites": [
+    {
+      "source": "/v3/api-docs",
+      "destination": "https://ez-pay-backend.vercel.app/v3/api-docs"
+    },
+    {
+      "source": "/v3/api-docs/:path+",
+      "destination": "https://ez-pay-backend.vercel.app/v3/api-docs/:path+"
+    },
+    {
+      "source": "/swagger-ui.html",
+      "destination": "https://ez-pay-backend.vercel.app/swagger-ui.html"
+    },
+    {
+      "source": "/swagger-ui/:path+",
+      "destination": "https://ez-pay-backend.vercel.app/swagger-ui/:path+"
+    },
+    {
+      "source": "/actuator/health",
+      "destination": "https://ez-pay-backend.vercel.app/actuator/health"
+    },
+    {
+      "source": "/api/:path+",
+      "destination": "https://ez-pay-backend.vercel.app/api/:path+"
+    }
+  ]
+}

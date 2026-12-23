@@ -1,0 +1,94 @@
+name: EZ-PAY CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  backend-test:
+    name: Backend Compile, Unit & Integration Tests
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: ezpay_test
+          POSTGRES_USER: ezpay
+          POSTGRES_PASSWORD: ezpay_dev_password_local
+        ports:
+          - 5434:5432
+        options: >-
+          --health-cmd="pg_isready -U ezpay -d ezpay_test"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6381:6379
+        options: >-
+          --health-cmd="redis-cli ping"
+          --health-interval=5s
+          --health-timeout=3s
+          --health-retries=10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Run Maven test suite (Unit + PostgreSQL ITs + Concurrency + Recovery)
+        working-directory: backend
+        env:
+          DB_URL: jdbc:postgresql://localhost:5434/ezpay_test
+          DB_USERNAME: ezpay
+          DB_PASSWORD: ezpay_dev_password_local
+        run: ./mvnw -B test
+
+  frontend-check:
+    name: Frontend Typecheck & Production Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        working-directory: frontend
+        run: npm ci --no-audit --no-fund
+
+      - name: TypeScript strict check
+        working-directory: frontend
+        run: npm run typecheck
+
+      - name: Next.js production build
+        working-directory: frontend
+        run: npm run build
+
+  docker-build:
+    name: Docker Image Builds
+    runs-on: ubuntu-latest
+    needs: [backend-test, frontend-check]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build Backend Image (Dockerfile.vercel)
+        run: docker build -f backend/Dockerfile.vercel -t ezpay-backend:ci backend
+
+      - name: Build Frontend Image
+        run: docker build -f frontend/Dockerfile -t ezpay-frontend:ci frontend

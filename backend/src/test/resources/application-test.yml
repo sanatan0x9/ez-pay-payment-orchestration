@@ -1,0 +1,32 @@
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5434/ezpay_test}
+    username: ${DB_USERNAME:ezpay}
+    password: ${DB_PASSWORD:ezpay_dev_password_local}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+  kafka:
+    listener:
+      auto-startup: false
+
+ezpay:
+  rate-limit:
+    enabled: false
+  kafka:
+    enabled: false
+  seed:
+    enabled: false
+  jwt:
+    secret: test-jwt-secret-key-must-be-at-least-32-bytes-long-for-hs256-signing
+    expiration-seconds: 3600
+  webhook:
+    max-skew-seconds: 300
+    secrets:
+      GATEWAY_UPI_ALPHA: test-alpha-webhook-secret-key-2026
+      GATEWAY_PAY_BETA: test-beta-webhook-secret-key-2026
+  circuit-breaker:
+    failure-threshold: 2
+    open-duration-seconds: 10
